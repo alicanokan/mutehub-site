@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MuteHub — ship recipes, get paid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0C11; --bg-2:#0E1119;
+    --card:#131722; --card-2:#191E2A;
+    --text:#EDF0F6; --muted:#98A2B4; --faint:#69707E;
+    --border:rgba(255,255,255,.08); --border-2:rgba(255,255,255,.14);
+    --accent:#7C74FF; --accent-2:#A99DFF;
+    --green:#8FE38A; --mag:#F2789F; --blue:#6C8CFF; --yellow:#E9D46E; --lav:#B7ADF2;
+    --shadow:0 18px 50px rgba(0,0,0,.45); --shadow-sm:0 6px 22px rgba(0,0,0,.32);
+    --ease:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;
+    background:radial-gradient(1100px 520px at 50% -240px,rgba(124,116,255,.16),transparent 70%),
+               radial-gradient(900px 500px at 92% 8%,rgba(143,227,138,.06),transparent 60%),var(--bg)}
+  .mono{font-family:"Space Mono",monospace;letter-spacing:0}
+  a{color:inherit;text-decoration:none;cursor:pointer}
+  ::selection{background:rgba(124,116,255,.35)}
+  h1{font-weight:700;letter-spacing:-.025em;line-height:1.05;margin:0}
+  .muted{color:var(--muted)}
+  .mlabel{font-family:"Space Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .spacer{flex:1}
+  /* surfaces */
+  .box{background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-sm)}
+  /* buttons */
+  .btn{font-weight:600;font-size:14px;border:1px solid transparent;border-radius:12px;
+    background:var(--accent);color:#fff;padding:10px 17px;cursor:pointer;
+    box-shadow:0 8px 22px rgba(124,116,255,.34);transition:transform .25s var(--ease),filter .25s,box-shadow .25s}
+  .btn:hover{transform:translateY(-1.5px);filter:brightness(1.07);box-shadow:0 12px 28px rgba(124,116,255,.42)}
+  .btn:active{transform:translateY(0)}
+  .btn.ghost{background:rgba(255,255,255,.05);border-color:var(--border-2);color:var(--text);box-shadow:none}
+  .btn.ghost:hover{background:rgba(255,255,255,.09);filter:none}
+  .btn.sm{padding:7px 13px;font-size:13px;border-radius:10px}
+  /* tags — subtle tinted */
+  .tag{font-size:11px;font-weight:600;border:1px solid var(--border);border-radius:999px;
+    padding:3px 11px;background:rgba(255,255,255,.045);color:var(--muted)}
+  .tag.g{color:#a7ebA0;background:rgba(143,227,138,.12);border-color:rgba(143,227,138,.22)}
+  .tag.y{color:#ecdc86;background:rgba(233,212,110,.12);border-color:rgba(233,212,110,.22)}
+  .tag.l{color:#c8bff7;background:rgba(183,173,242,.14);border-color:rgba(183,173,242,.24)}
+  .tag.v{color:#bcb2ff;background:rgba(124,116,255,.16);border-color:rgba(124,116,255,.28)}
+  .tag.m{color:#f7a0bf;background:rgba(242,120,159,.13);border-color:rgba(242,120,159,.24)}
+  .tag.b{color:#a6bcff;background:rgba(108,140,255,.14);border-color:rgba(108,140,255,.26)}
+  .chip{font-size:13px;border:1px solid var(--border);border-radius:999px;padding:6px 14px;
+    background:rgba(255,255,255,.04);cursor:pointer;font-weight:500;color:var(--muted);transition:.2s}
+  .chip:hover{color:var(--text);border-color:var(--border-2)}
+  .chip.on{background:rgba(124,116,255,.16);color:var(--accent-2);border-color:rgba(124,116,255,.35)}
+  /* avatars */
+  .av{border-radius:999px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+  .a1{background:linear-gradient(140deg,#8FE38A,#5cc7b0);color:#0a1a12}
+  .a2{background:linear-gradient(140deg,#7C74FF,#a99dff);color:#fff}
+  .a3{background:linear-gradient(140deg,#F2789F,#c86fe0);color:#fff}
+  .a4{background:linear-gradient(140deg,#E9D46E,#e0a45c);color:#2a1e08}
+  .a5{background:linear-gradient(140deg,#6C8CFF,#7C74FF);color:#fff}
+  .a6{background:linear-gradient(140deg,#B7ADF2,#9d8cf0);color:#211a3a}
+  /* TOP BAR */
+  .top{display:flex;align-items:center;gap:18px;padding:12px 26px;background:rgba(10,12,17,.72);backdrop-filter:blur(18px) saturate(1.4);
+    border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30;transition:border-color .3s}
+  .top.scrolled{border-color:var(--border-2)}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:700;font-size:19px;letter-spacing:-.02em}
+  .logo .m{width:30px;height:30px;background:linear-gradient(140deg,var(--accent),var(--accent-2));color:#fff;border-radius:9px;
+    display:grid;place-items:center;font-size:17px;box-shadow:0 6px 16px rgba(124,116,255,.4)}
+  .nlink{font-size:14px;padding:7px 12px;border-radius:10px;color:var(--muted);font-weight:500;transition:.2s}
+  .nlink:hover{color:var(--text);background:rgba(255,255,255,.05)}
+  .nlink.on{color:var(--text);background:rgba(255,255,255,.07)}
+  .searchwrap{flex:1;max-width:440px;position:relative}
+  .search{width:100%;font-size:14px;border:1px solid var(--border);border-radius:12px;
+    padding:10px 14px 10px 38px;background:rgba(255,255,255,.04);color:var(--text)}
+  .search:focus{outline:none;border-color:rgba(124,116,255,.5);background:rgba(255,255,255,.06)}
+  .search::placeholder{color:var(--faint)}
+  .searchwrap::before{content:"⌕";position:absolute;left:14px;top:8px;font-size:17px;color:var(--faint)}
+  .bal{font-family:"Space Mono",monospace;font-size:13px;border:1px solid var(--border-2);border-radius:999px;
+    padding:7px 14px;background:rgba(255,255,255,.04);color:var(--text)}
+  /* LAYOUT */
+  .wrap{max-width:1220px;margin:0 auto;padding:28px 26px}
+  .cols{display:grid;grid-template-columns:200px 1fr 300px;gap:26px;align-items:start}
+  .side{position:sticky;top:84px;display:flex;flex-direction:column;gap:3px}
+  .snav{font-size:14px;font-weight:500;padding:10px 13px;border-radius:11px;display:flex;align-items:center;gap:11px;color:var(--muted);transition:.2s}
+  .snav:hover{background:rgba(255,255,255,.05);color:var(--text)}
+  .snav.on{background:rgba(124,116,255,.14);color:var(--accent-2)}
+  .sect{font-family:"Space Mono",monospace;font-size:10px;letter-spacing:.16em;color:var(--faint);padding:14px 13px 6px;text-transform:uppercase}
+  .rail{position:sticky;top:84px;display:flex;flex-direction:column;gap:18px}
+  /* HERO */
+  .hero{background:linear-gradient(150deg,#1a1836 0%,#141a2b 55%,#101725 100%);border:1px solid var(--border);
+    border-radius:26px;box-shadow:var(--shadow);padding:44px 40px;position:relative;overflow:hidden;margin-bottom:28px}
+  .hero h1{font-size:52px;font-weight:800;max-width:64%;letter-spacing:-.035em}
+  .hero h1 .g{background:linear-gradient(120deg,var(--accent-2),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{max-width:50%;font-size:17px;margin:18px 0 26px;color:#c3cad9;font-weight:400}
+  .hero .shapes{position:absolute;right:26px;top:0;height:100%;width:300px;display:grid;
+    grid-template-columns:1fr 1fr;place-items:center;gap:18px;will-change:transform;opacity:.96}
+  .stat3{display:flex;margin-top:26px;gap:30px}
+  .stat3 b{font-size:24px;font-weight:700;display:block;letter-spacing:-.02em}
+  .stat3 span{color:var(--muted);font-size:13px}
+  /* FEED */
+  .feedhdr{display:flex;gap:8px;margin-bottom:20px;align-items:center}
+  .fcard{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow-sm);
+    margin-bottom:18px;overflow:hidden;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s,border-color .3s}
+  .fcard:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--border-2)}
+  .fcard .top2{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--border)}
+  .fcard .body{padding:20px;display:flex;gap:18px}
+  .icoblock{width:66px;height:66px;border:1px solid var(--border);border-radius:16px;flex:none;display:grid;place-items:center;
+    background:rgba(255,255,255,.02);transition:transform .4s var(--ease);overflow:hidden;padding:8px}
+  .fcard:hover .icoblock,.result:hover .icoblock{transform:rotate(-4deg) scale(1.05)}
+  .ttl{font-weight:700;font-size:19px;letter-spacing:-.02em;line-height:1.15;margin:3px 0 9px}
+  .repo{font-family:"Space Mono",monospace;font-size:12.5px;color:var(--accent-2)}
+  .acts{display:flex;gap:8px;padding:0 20px 18px;flex-wrap:wrap}
+  .abtn{font-size:12.5px;font-weight:500;border:1px solid var(--border);border-radius:10px;
+    padding:6px 11px;background:rgba(255,255,255,.03);color:var(--muted);display:inline-flex;gap:6px;align-items:center;transition:.2s}
+  .abtn:hover{color:var(--text);border-color:var(--border-2)}
+  .abtn.g{color:#a7ebA0;background:rgba(143,227,138,.1);border-color:rgba(143,227,138,.22)}
+  .stars{letter-spacing:1px}
+  /* EXPLORE */
+  .result{display:flex;gap:16px;padding:18px;border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-sm);
+    background:var(--card);margin-bottom:14px;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s,border-color .3s}
+  .result:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--border-2)}
+  /* REPO */
+  .tabbar{display:flex;gap:4px;margin-bottom:22px}
+  .rtab{font-size:13.5px;font-weight:500;padding:9px 15px;border-radius:11px;color:var(--muted);cursor:pointer;transition:.2s}
+  .rtab:hover{background:rgba(255,255,255,.05);color:var(--text)}
+  .rtab.on{background:rgba(124,116,255,.14);color:var(--accent-2)}
+  .code{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;padding:15px 17px;margin:12px 0;overflow:auto}
+  .code pre{margin:0;font-family:"Space Mono",monospace;font-size:12.5px;color:#cfd6e4}
+  .kw{color:var(--accent-2)}.str{color:#f2a0c2}
+  .lchip{border:1px solid var(--border);background:rgba(255,255,255,.03);border-radius:11px;padding:7px 11px;display:inline-flex;gap:8px;align-items:center;font-family:"Space Mono",monospace;font-size:12px}
+  .review{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
+  /* PROFILE */
+  .phead{display:flex;gap:22px;align-items:center;margin-bottom:24px}
+  .contrib{display:grid;grid-template-columns:repeat(30,1fr);gap:4px;margin-top:12px}
+  .contrib i{aspect-ratio:1;border-radius:3px}
+  .pinned{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  /* EARNINGS */
+  .panels{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+  .big{font-size:64px;font-weight:800;letter-spacing:-.04em;background:linear-gradient(120deg,#fff,var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .bar{height:12px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;margin:8px 0 3px}
+  .bar i{display:block;height:100%;border-radius:999px}
+  .quote{border-left:3px solid var(--accent);padding:12px 16px;background:rgba(124,116,255,.08);border-radius:0 12px 12px 0;margin-top:16px;font-weight:500;color:#dfe3ee}
+  .waterfall{display:flex;height:36px;border-radius:12px;overflow:hidden;margin:12px 0;gap:3px}
+  .waterfall span{display:grid;place-items:center;font-family:"Space Mono",monospace;font-size:11px;border-radius:7px}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .proj{font-size:42px;font-weight:800;letter-spacing:-.03em}
+  .selfhost{display:inline-flex;gap:9px;align-items:center;font-weight:600;font-size:13.5px;border:1px solid rgba(143,227,138,.25);
+    background:rgba(143,227,138,.1);color:#a7ebA0;border-radius:12px;padding:10px 15px;margin-top:14px}
+  .who{display:flex;gap:11px;align-items:center;padding:11px 0;border-bottom:1px solid var(--border)}
+  /* OFFICE (operator) */
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:20px 0 24px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow-sm)}
+  .kpi .lab{font-family:"Space Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .kpi b{font-size:26px;font-weight:800;letter-spacing:-.025em;display:block;margin-top:7px}
+  .kpi .sub{font-size:12px;color:var(--faint);margin-top:2px}
+  .vbar{display:flex;align-items:center;gap:14px;padding:9px 0}
+  .vbar .vname{width:124px;font-size:13.5px;font-weight:600;flex:none;display:flex;gap:9px;align-items:center}
+  .vbar .track{flex:1;height:22px;background:rgba(255,255,255,.05);border-radius:8px;overflow:hidden}
+  .vbar .track i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width 1.1s var(--ease)}
+  .vbar b{width:70px;text-align:right;font-family:"Space Mono",monospace;font-size:13.5px}
+  .otable{width:100%;border-collapse:collapse;font-size:13.5px}
+  .otable th{text-align:left;font-family:"Space Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--border);font-weight:400}
+  .otable td{padding:12px 10px;border-bottom:1px solid var(--border)}
+  .otable tr:last-child td{border:none}
+  .otable tbody tr:hover{background:rgba(255,255,255,.03)}
+  .num{text-align:right;font-family:"Space Mono",monospace}
+  .dlbar{height:6px;width:64px;background:rgba(255,255,255,.07);border-radius:6px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:9px}
+  .dlbar i{display:block;height:100%;background:var(--accent)}
+  .dlbar.full i{background:var(--yellow)}
+  .screen{display:none}.screen.show{display:block}
+  /* MOTION */
+  @media (prefers-reduced-motion:no-preference){
+    .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+    .reveal.in{opacity:1;transform:none}
+  }
+  @media(max-width:1000px){.cols{grid-template-columns:1fr}.side,.rail{position:static}.rail{display:none}.hero h1{font-size:36px;max-width:100%}.hero p{max-width:100%}.hero .shapes{display:none}}
+</style>
+</head>
+<body>
+  <div class="top" id="topbar">
+    <div class="logo"><span class="m">Ӎ</span>MuteHub</div>
+    <a class="nlink on" data-go="home">Home</a>
+    <a class="nlink" data-go="explore">Explore</a>
+    <a class="nlink" data-go="repo">Trending</a>
+    <div class="searchwrap"><input class="search" placeholder="Search apps, agents, concepts, tools…" onfocus="go('explore')"></div>
+    <div class="spacer"></div>
+    <button class="btn" data-go="upload">Publish</button>
+    <span class="bal">Ӎ12.40</span>
+    <span class="av a3" data-go="profile" style="width:34px;height:34px;font-size:14px">A</span>
+  </div>
+
+  <div class="wrap">
+   <div class="cols">
+    <aside class="side">
+      <a class="snav on" data-go="home">◆&nbsp; Home feed</a>
+      <a class="snav" data-go="explore">✳&nbsp; Explore</a>
+      <a class="snav" data-go="repo">▲&nbsp; Trending</a>
+      <a class="snav" data-go="profile">●&nbsp; Your profile</a>
+      <a class="snav" data-go="earnings">＄&nbsp; Earnings</a>
+      <a class="snav" data-go="office">🏛&nbsp; Office</a>
+      <div class="sect">Categories</div>
+      <a class="snav" data-go="explore">▦&nbsp; Markdown</a>
+      <a class="snav" data-go="explore">⬡&nbsp; Apps</a>
+      <a class="snav" data-go="explore">✳&nbsp; Agents</a>
+      <a class="snav" data-go="explore">▚&nbsp; Tools</a>
+      <a class="snav" data-go="explore">✿&nbsp; Concepts</a>
+    </aside>
+
+    <div>
+      <!-- HOME -->
+      <section id="home" class="screen show">
+        <div class="hero reveal">
+          <div class="mlabel">The hub for vibe coders</div>
+          <h1 style="margin-top:14px">Ship recipes.<br><span class="g">Get paid.</span></h1>
+          <p>Publish a Markdown spec, agent, app or concept. Earn from a shared, transparent coin economy — even at one subscriber.</p>
+          <button class="btn">Publish a recipe</button>
+          <button class="btn ghost">How earnings work</button>
+          <div class="stat3">
+            <div><b>2,431</b><span>recipes</span></div><div><b>840</b><span>vibers</span></div><div><b class="mono">Ӎ18k</b><span>paid out</span></div>
+          </div>
+          <div class="shapes" id="heroShapes"></div>
+        </div>
+        <div class="feedhdr">
+          <span class="chip on">Following</span><span class="chip">For you</span><span class="chip">Latest</span>
+        </div>
+        <div id="feed"></div>
+      </section>
+
+      <!-- EXPLORE -->
+      <section id="explore" class="screen">
+        <h1 class="reveal" style="font-size:34px">Explore</h1>
+        <p class="mlabel reveal" style="margin:10px 0 18px">2,431 recipes · 840 vibers · sorted by trending</p>
+        <div class="row reveal" style="margin-bottom:18px">
+          <span class="chip on">All</span><span class="chip">Markdown</span><span class="chip">Agents</span>
+          <span class="chip">Apps</span><span class="chip">Tools</span><span class="chip">Concepts</span>
+          <span class="spacer"></span><span class="tag">↕ Trending</span>
+        </div>
+        <div id="results"></div>
+      </section>
+
+      <!-- REPO -->
+      <section id="repo" class="screen">
+        <div class="reveal">
+        <div class="row" style="gap:9px;margin-bottom:10px">
+          <span class="av a1" style="width:22px;height:22px;font-size:11px">A</span>
+          <span class="repo">viber-a / notion-editor-200</span><span class="tag b">MD</span>
+        </div>
+        <h1 style="font-size:32px">Build a Notion-style editor in 200 lines</h1>
+        <div class="row" style="margin:14px 0">
+          <span class="stars" style="color:var(--accent-2)">★★★★★</span><span class="mono muted" style="font-size:13px">4.8 · 212 ratings</span>
+          <span class="tag">react</span><span class="tag">editor</span>
+        </div>
+        <div class="row" style="margin-bottom:22px">
+          <button class="btn ghost">★ Star · 1.9k</button>
+          <button class="btn ghost">⑂ Build · 430</button>
+          <button class="btn ghost">👁 Watch · 88</button>
+          <button class="btn">Build this — Ӎ2.00</button>
+          <span class="mono muted" style="font-size:13px">or ✓ in your plan</span>
+        </div>
+        <div class="tabbar"><div class="rtab on">Recipe</div><div class="rtab">Reviews · 212</div><div class="rtab">Lineage · 3</div><div class="rtab">Builders · 430</div></div>
+        </div>
+        <div class="cols" style="grid-template-columns:1.5fr .9fr">
+          <div>
+            <div class="box reveal" style="padding:24px">
+              <div class="mlabel">Overview</div>
+              <p style="margin:8px 0 0">A block-based editor with slash commands and drag-to-reorder, on contentEditable + a tiny command registry. No heavy framework.</p>
+              <div class="mlabel" style="margin-top:18px">Step 1 — the block model</div>
+              <div class="code"><pre><span class="kw">type</span> Block = { id: <span class="kw">string</span>; type: <span class="str">"text"</span>|<span class="str">"head"</span>; content: <span class="kw">string</span> }</pre></div>
+              <div class="mlabel">Step 2 — slash commands</div>
+              <div class="code"><pre>editor.on(<span class="str">"keydown"</span>, e =&gt; { <span class="kw">if</span>(e.key===<span class="str">"/"</span>) openMenu() })</pre></div>
+            </div>
+            <h1 class="reveal" style="font-size:20px;margin:26px 0 14px">🌿 Quoted from</h1>
+            <div class="box reveal" style="padding:20px">
+              <div class="row">
+                <span class="lchip"><span class="av a5" style="width:18px;height:18px;font-size:10px">Z</span>block-model-theory</span>
+                <span class="muted">→</span><span class="lchip"><span class="av a2" style="width:18px;height:18px;font-size:10px">M</span>slash-menu-pattern</span>
+                <span class="muted">→</span><span class="lchip" style="border-color:rgba(124,116,255,.4);background:rgba(124,116,255,.12)"><b>this recipe</b></span>
+              </div>
+              <p class="muted" style="margin:14px 0 0;font-size:13px">Credits 2 upstream concepts. Earnings can flow to concept ancestors (roadmap §13).</p>
+            </div>
+          </div>
+          <div>
+            <div class="box reveal" style="padding:20px">
+              <div class="mlabel">Creator</div>
+              <div class="row" style="margin:10px 0"><span class="av a1" style="width:40px;height:40px">A</span>
+                <div><b>Viber A</b><div class="mono muted" style="font-size:12px">1.2k followers</div></div></div>
+              <button class="btn ghost sm" style="width:100%">+ Follow</button>
+              <div class="between" style="margin-top:16px"><span class="muted">Built by</span><b>430</b></div>
+              <div class="between" style="margin-top:8px"><span class="muted">Used</span><b>1.2k×</b></div>
+              <div class="between" style="margin-top:8px"><span class="muted">You earn</span><b style="color:var(--green)">60%</b></div>
+            </div>
+            <div class="box reveal" style="padding:20px;margin-top:16px">
+              <div class="mlabel">Latest reviews</div>
+              <div class="review"><span class="av a4" style="width:30px;height:30px;font-size:12px">K</span>
+                <div><div class="row" style="gap:6px"><b>kaya.dev</b><span style="color:var(--accent-2);font-size:12px">★★★★★</span></div>
+                <div class="muted" style="font-size:13px">Built it in an afternoon. Slash menu section is gold.</div></div></div>
+              <div class="review" style="border:none"><span class="av a5" style="width:30px;height:30px;font-size:12px">R</span>
+                <div><div class="row" style="gap:6px"><b>rio</b><span style="color:var(--accent-2);font-size:12px">★★★★☆</span></div>
+                <div class="muted" style="font-size:13px">Clear. Wanted more on persistence.</div></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="profile" class="screen">
+        <div class="phead reveal">
+          <span class="av a3" style="width:92px;height:92px;font-size:38px;box-shadow:var(--shadow)">A</span>
+          <div>
+            <h1 style="font-size:32px">Viber A</h1>
+            <div class="mono muted" style="margin-top:4px">@viber-a · ships small, teachable build-recipes</div>
+            <div class="row" style="margin-top:12px">
+              <span class="tag">1.2k followers</span><span class="tag g">8.4k ★ earned</span><span class="tag y">Ӎ240 / mo</span>
+            </div>
+          </div>
+          <div class="spacer"></div><button class="btn">Follow</button>
+        </div>
+        <div class="box reveal" style="padding:20px">
+          <div class="between"><b>Build activity</b><span class="mono muted" style="font-size:12px">last 30 days</span></div>
+          <div class="contrib" id="contrib"></div>
+        </div>
+        <h1 class="reveal" style="font-size:20px;margin:26px 0 14px">📌 Pinned</h1>
+        <div class="pinned" id="pinned"></div>
+      </section>
+
+      <!-- EARNINGS -->
+      <section id="earnings" class="screen">
+        <div class="reveal">
+        <h1 style="font-size:32px">Earnings · June 2026</h1>
+        <p class="mlabel" style="margin:10px 0 18px">Your trust dashboard — exactly where the coin came from</p>
+        <div class="big">Ӎ4.50</div>
+        <p class="mono muted" style="margin:2px 0 22px">you earned this period</p>
+        </div>
+        <div class="panels">
+          <div class="box reveal" style="padding:24px">
+            <h1 style="font-size:18px;margin-bottom:16px">Payout breakdown</h1>
+            <div class="between"><b>Availability</b><span class="mono">Ӎ0.30</span></div>
+            <div class="bar"><i style="width:7%;background:var(--green)"></i></div>
+            <small class="muted">16.7% of availability pool — content kept live</small>
+            <div class="between" style="margin-top:16px"><b>Usage</b><span class="mono">Ӎ4.20</span></div>
+            <div class="bar"><i style="width:100%;background:var(--accent)"></i></div>
+            <small class="muted">100% of usage pool — subscribers used you most</small>
+            <div class="between" style="margin-top:16px;color:var(--muted)"><span>Direct sales</span><span class="mono">Ӎ0.00</span></div>
+            <div class="quote">“You earned Ӎ4.50 because subscribers used your tool the most.”</div>
+          </div>
+          <div class="box reveal" style="padding:24px">
+            <h1 style="font-size:18px;margin-bottom:8px">What if we grow?</h1>
+            <p class="muted" style="font-size:13px;margin:0 0 8px">Drag subscribers → projected earnings</p>
+            <input type="range" min="0" max="5" value="2" id="slider" oninput="proj()">
+            <div class="between mono muted" style="font-size:12px"><span id="subs">100 subscribers</span><span id="box">box Ӎ1000.00</span></div>
+            <div class="proj" style="color:var(--accent-2)" id="earn">Ӎ240.00</div>
+            <h1 style="font-size:15px;margin:22px 0 6px">Where the coin went</h1>
+            <div class="waterfall">
+              <span style="width:60%;background:rgba(124,116,255,.5);color:#fff">Viber 60%</span>
+              <span style="width:10%;background:rgba(143,227,138,.5)">P 10</span>
+              <span style="width:10%;background:rgba(233,212,110,.5)">H 10</span>
+              <span style="width:20%;background:rgba(183,173,242,.5)">R 20</span>
+            </div>
+            <div class="selfhost">✓ Platform pays its own hosting · 2.0× covered</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- UPLOAD -->
+      <section id="upload" class="screen">
+        <div class="reveal">
+        <h1 style="font-size:32px">Publish a recipe</h1>
+        <p class="mlabel" style="margin:10px 0 18px">Share a spec, app, agent, tool or concept — earn from day one</p>
+        <div class="box" style="padding:24px">
+          <div class="mlabel">Type</div>
+          <div class="row" style="margin:10px 0 18px">
+            <span class="tag b">▦ MD</span><span class="tag m">⬡ App</span><span class="tag g">✳ Agent</span>
+            <span class="tag y">▚ Tool</span><span class="tag l">✿ Concept</span>
+          </div>
+          <div class="mlabel">Title</div>
+          <input class="search" style="width:100%;margin:8px 0 16px;padding-left:14px" value="Build a Notion-style editor in 200 lines">
+          <div class="mlabel">Quoted from — concept lineage (optional)</div>
+          <input class="search" style="width:100%;margin:8px 0 16px;padding-left:14px" placeholder="Link concepts you built on, e.g. block-model-theory">
+          <div class="row"><span class="tag">react</span><span class="tag">editor</span><span class="tag">+ topic</span></div>
+          <button class="btn" style="margin-top:18px">Publish</button>
+        </div>
+        </div>
+      </section>
+
+      <!-- OFFICE (operator dashboard) -->
+      <section id="office" class="screen">
+        <div class="reveal">
+          <div class="between" style="align-items:flex-end">
+            <div><h1 style="font-size:32px">Office</h1>
+              <p class="mlabel" style="margin:10px 0 0">Operator dashboard · June 2026</p></div>
+            <span class="tag v">Operator only</span>
+          </div>
+          <div class="kpis" id="kpis"></div>
+        </div>
+
+        <div class="box reveal" style="padding:24px">
+          <div class="between" style="margin-bottom:10px">
+            <h1 style="font-size:18px">Monthly payout per viber</h1>
+            <span class="mono muted" style="font-size:12px">viber pool Ӎ912.00 · June</span>
+          </div>
+          <div id="viberChart"></div>
+        </div>
+
+        <div class="cols" style="grid-template-columns:1.35fr 1fr;margin-top:22px">
+          <div class="box reveal" style="padding:22px">
+            <div class="between" style="margin-bottom:12px">
+              <h1 style="font-size:16px">Vibers — ranked by payout</h1><span class="mono muted" style="font-size:12px">8 earning</span></div>
+            <table class="otable"><thead><tr>
+              <th>#</th><th>Viber</th><th>Live</th><th>Used</th>
+              <th class="num">Avail</th><th class="num">Usage</th><th class="num">Direct</th><th class="num">Total</th>
+            </tr></thead><tbody id="viberTable"></tbody></table>
+          </div>
+          <div class="box reveal" style="padding:22px">
+            <div class="between" style="margin-bottom:12px">
+              <h1 style="font-size:16px">Members</h1><span class="mono muted" style="font-size:12px">168 active · MRR Ӎ1,520</span></div>
+            <table class="otable"><thead><tr>
+              <th>Member</th><th>Tier</th><th>Downloads</th><th class="num">MRR</th>
+            </tr></thead><tbody id="memberTable"></tbody></table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT RAIL -->
+    <aside class="rail">
+      <div class="box reveal" style="padding:20px">
+        <div class="mlabel">Trending this week</div>
+        <div id="trend" style="margin-top:10px"></div>
+      </div>
+      <div class="box reveal" style="padding:20px">
+        <div class="mlabel">Who to follow</div>
+        <div class="who"><span class="av a2" style="width:36px;height:36px">B</span>
+          <div style="flex:1"><b>Viber B</b><div class="mono muted" style="font-size:11px">agents · 3.1k★</div></div>
+          <button class="btn ghost sm">Follow</button></div>
+        <div class="who"><span class="av a4" style="width:36px;height:36px">N</span>
+          <div style="flex:1"><b>nadia</b><div class="mono muted" style="font-size:11px">saas · 5.6k★</div></div>
+          <button class="btn ghost sm">Follow</button></div>
+        <div class="who" style="border:none"><span class="av a5" style="width:36px;height:36px">D</span>
+          <div style="flex:1"><b>Viber D</b><div class="mono muted" style="font-size:11px">tools · 2.0k★</div></div>
+          <button class="btn ghost sm">Follow</button></div>
+      </div>
+      <div class="box reveal" style="padding:20px">
+        <div class="mlabel">Popular topics</div>
+        <div class="row" style="margin-top:10px">
+          <span class="tag">react</span><span class="tag g">ai-agent</span><span class="tag y">no-code</span>
+          <span class="tag m">saas</span><span class="tag b">tailwind</span><span class="tag l">rag</span>
+        </div>
+      </div>
+    </aside>
+   </div>
+  </div>
+
+<script>
+  const V={green:'#8FE38A',violet:'#7C74FF',mag:'#F2789F',blue:'#6C8CFF',yellow:'#E9D46E',lav:'#B7ADF2'};
+  // softer, no heavy outlines — Apple-elegant shapes
+  function shape(name,c){
+    const wrap=(inner)=>`<svg viewBox="0 0 100 100" width="100%" height="100%">${inner}</svg>`;
+    const tint=c+'2e'; // ~18% alpha tint plate
+    const plate=`<rect x="6" y="6" width="88" height="88" rx="20" fill="${tint}"/>`;
+    if(name==='Agent') return wrap(plate+`<g stroke="${c}" stroke-width="9" stroke-linecap="round"><line x1="50" y1="26" x2="50" y2="74"/><line x1="26" y1="50" x2="74" y2="50"/><line x1="34" y1="34" x2="66" y2="66"/><line x1="66" y1="34" x2="34" y2="66"/></g>`);
+    if(name==='App') return wrap(plate+`<path d="M50 26 L72 38 L72 62 L50 74 L28 62 L28 38 Z" fill="none" stroke="${c}" stroke-width="8" stroke-linejoin="round"/><circle cx="50" cy="50" r="7" fill="${c}"/>`);
+    if(name==='Tool') return wrap(plate+`<g fill="${c}"><rect x="30" y="30" width="15" height="15" rx="3"/><rect x="55" y="30" width="15" height="15" rx="3"/><rect x="42.5" y="42.5" width="15" height="15" rx="3"/><rect x="30" y="55" width="15" height="15" rx="3"/><rect x="55" y="55" width="15" height="15" rx="3"/></g>`);
+    if(name==='Concept') return wrap(plate+`<g fill="${c}"><circle cx="50" cy="33" r="10"/><circle cx="67" cy="50" r="10"/><circle cx="50" cy="67" r="10"/><circle cx="33" cy="50" r="10"/></g><circle cx="50" cy="50" r="7" fill="${tint.slice(0,7)}"/>`);
+    let g='';for(let y=0;y<3;y++)for(let x=0;x<3;x++)g+=`<circle cx="${34+x*16}" cy="${34+y*16}" r="5" fill="${c}"/>`;
+    return wrap(plate+g);
+  }
+  const typeStyle={MD:{c:V.blue,tag:'b'},Agent:{c:V.green,tag:'g'},App:{c:V.mag,tag:'m'},Tool:{c:V.yellow,tag:'y'},Concept:{c:V.lav,tag:'l'}};
+
+  const items=[
+    {t:"Build a Notion-style editor in 200 lines",h:"notion-editor-200",v:"A",type:"MD",price:"Ӎ2.00",used:"1.2k×",star:"1.9k",fork:"430",r:5,rn:212,tags:["react","editor"],go:"repo"},
+    {t:"Inbox-zero email triage agent",h:"triage-agent",v:"B",type:"Agent",plan:true,used:"840×",star:"3.1k",fork:"920",r:5,rn:301,tags:["ai-agent","email"]},
+    {t:"Stripe in an afternoon starter",h:"stripe-afternoon",v:"C",type:"App",price:"Ӎ5.00",used:"410×",star:"5.6k",fork:"2.1k",r:5,rn:540,tags:["saas","payments"]},
+    {t:"Markdown → slide deck tool",h:"md-to-deck",v:"D",type:"Tool",price:"Ӎ1.00",used:"2.1k×",star:"2.0k",fork:"330",r:5,rn:190,tags:["tool","markdown"]},
+    {t:"The block-model theory of editors",h:"block-model-theory",v:"Z",type:"Concept",used:"—",star:"780",fork:"1.4k",r:5,rn:64,tags:["concept","theory"]},
+    {t:"RAG chatbot from one .md file",h:"rag-from-md",v:"E",type:"Agent",price:"Ӎ3.00",used:"95×",star:"640",fork:"88",r:4,rn:41,tags:["rag","ai-agent"]},
+  ];
+  const starRow=(r,c)=>`<span class="stars" style="color:${c||V.violet}">${"★".repeat(r)}${"☆".repeat(5-r)}</span>`;
+  const tagRow=i=>i.tags.map(t=>`<span class="tag">${t}</span>`).join("");
+
+  const feedActs=[{who:"Viber B",av:"a2",verb:"published a new agent",i:1,ago:"2h"},
+    {who:"nadia",av:"a4",verb:"starred",i:2,ago:"5h"},
+    {who:"Viber A",av:"a1",verb:"published & quoted a concept",i:0,ago:"1d"},
+    {who:"Viber D",av:"a5",verb:"built (forked)",i:3,ago:"1d"}];
+  document.getElementById('feed').innerHTML=feedActs.map(a=>{const i=items[a.i];const s=typeStyle[i.type];return `
+    <div class="fcard reveal" ${i.go?`data-go="${i.go}"`:''}>
+      <div class="top2"><span class="av ${a.av}" style="width:24px;height:24px;font-size:11px">${a.who[0]}</span>
+        <b>${a.who}</b> <span class="muted" style="font-size:13px">${a.verb}</span><span class="mono muted" style="font-size:12px">· ${a.ago}</span></div>
+      <div class="body">
+        <div class="icoblock">${shape(i.type,s.c)}</div>
+        <div style="flex:1">
+          <div class="row" style="gap:8px"><span class="repo">${i.v.toLowerCase()}/${i.h}</span><span class="tag ${s.tag}">${i.type}</span></div>
+          <div class="ttl">${i.t}</div>
+          <div class="row">${tagRow(i)}</div>
+        </div>
+      </div>
+      <div class="acts">
+        <span class="abtn">★ ${i.star}</span><span class="abtn">⑂ ${i.fork}</span>
+        <span class="abtn">${starRow(i.r)} ${i.r}.0</span><span class="spacer"></span>
+        ${i.plan?'<span class="abtn g">✓ in your plan</span>':`<span class="abtn" style="font-weight:600;color:var(--text)">${i.price}</span>`}
+      </div>
+    </div>`;}).join("");
+
+  document.getElementById('results').innerHTML=items.map(i=>{const s=typeStyle[i.type];return `
+    <div class="result reveal" ${i.go?`data-go="${i.go}"`:''}>
+      <div class="icoblock" style="width:60px;height:60px">${shape(i.type,s.c)}</div>
+      <div style="flex:1">
+        <div class="row" style="gap:8px"><span class="repo">${i.v.toLowerCase()}/${i.h}</span><span class="tag ${s.tag}">${i.type}</span></div>
+        <div class="ttl" style="font-size:17px">${i.t}</div>
+        <div class="row" style="gap:14px">${starRow(i.r)}<span class="mono muted" style="font-size:12px">${i.rn} ratings · ★${i.star} · ⑂${i.fork} · ${i.used}</span></div>
+        <div class="row" style="margin-top:8px">${tagRow(i)}</div>
+      </div>
+      <div style="text-align:right">${i.plan?'<span class="tag g">✓ in plan</span>':`<b class="mono" style="font-size:17px">${i.price}</b>`}
+        <div style="margin-top:8px"><button class="btn ghost sm">★ Star</button></div></div>
+    </div>`;}).join("");
+
+  document.getElementById('trend').innerHTML=items.slice(0,4).map((i,n)=>{const s=typeStyle[i.type];return `
+    <div class="row" ${i.go?`data-go="${i.go}"`:''} style="cursor:pointer;padding:10px 0;align-items:flex-start;border-bottom:1px solid var(--border)">
+      <b class="mono muted" style="width:16px">${n+1}</b>
+      <div style="flex:1"><div style="font-weight:600;font-size:14px;line-height:1.2">${i.t}</div>
+        <div class="mono muted" style="font-size:11px;margin-top:2px">★${i.star} · ⑂${i.fork}</div></div>
+      <span class="tag ${s.tag}" style="font-size:10px">${i.type}</span></div>`;}).join("");
+
+  document.getElementById('heroShapes').innerHTML=[["Agent",V.green],["App",V.mag],["Concept",V.lav],["MD",V.blue]]
+    .map(([n,c],k)=>`<div style="width:${k%2?98:118}px;height:${k%2?98:118}px;transform:rotate(${[-6,5,3,-4][k]}deg);filter:drop-shadow(0 12px 24px rgba(0,0,0,.35))">${shape(n,c)}</div>`).join("");
+
+  document.getElementById('pinned').innerHTML=items.slice(0,4).map(i=>{const s=typeStyle[i.type];return `
+    <div class="box reveal" ${i.go?`data-go="${i.go}"`:''} style="padding:18px;cursor:pointer">
+      <div class="row" style="gap:8px"><span class="repo" style="font-size:13px">${i.h}</span><span class="tag ${s.tag}">${i.type}</span></div>
+      <div class="ttl" style="font-size:15px;margin:10px 0">${i.t}</div>
+      <div class="row" style="gap:12px">${starRow(i.r)}<span class="mono muted" style="font-size:12px">★${i.star} · ⑂${i.fork}</span></div>
+    </div>`;}).join("");
+
+  document.getElementById('contrib').innerHTML=Array.from({length:150},()=>{
+    const lv=Math.random();const c=lv>.82?'rgba(124,116,255,.9)':lv>.6?'rgba(124,116,255,.6)':lv>.4?'rgba(124,116,255,.35)':lv>.22?'rgba(124,116,255,.18)':'rgba(255,255,255,.05)';
+    return `<i style="background:${c}"></i>`;}).join("");
+
+  // ---- OFFICE (operator dashboard) ----
+  const kpis=[
+    {lab:"Active members",v:"168",sub:"128 paying · 40 free"},
+    {lab:"MRR",v:"Ӎ1,520",sub:"+9% vs May"},
+    {lab:"Paid to vibers",v:"Ӎ912",sub:"60% of inflow"},
+    {lab:"Hosting",v:"✓ Self-funded",sub:"fund Ӎ152 · 304× cost"},
+    {lab:"Reserve",v:"Ӎ304",sub:"runway buffer"},
+  ];
+  document.getElementById('kpis').innerHTML=kpis.map(k=>`
+    <div class="kpi"><div class="lab">${k.lab}</div><b>${k.v}</b><div class="sub">${k.sub}</div></div>`).join("");
+
+  const officeVibers=[
+    {n:"Viber A",av:"a1",live:3,used:"1.2k×",avail:36,usage:232,direct:0},
+    {n:"Viber B",av:"a2",live:2,used:"840×",avail:34,usage:139,direct:0},
+    {n:"Viber C",av:"a3",live:2,used:"410×",avail:34,usage:77,direct:10},
+    {n:"Viber D",av:"a5",live:1,used:"330×",avail:34,usage:62,direct:0},
+    {n:"nadia",av:"a4",live:4,used:"290×",avail:34,usage:48,direct:0},
+    {n:"Viber E",av:"a6",live:1,used:"95×",avail:34,usage:32,direct:0},
+    {n:"kaya.dev",av:"a1",live:2,used:"70×",avail:34,usage:24,direct:0},
+    {n:"rio",av:"a2",live:1,used:"40×",avail:34,usage:8,direct:6},
+  ].map(v=>({...v,total:v.avail+v.usage+v.direct})).sort((a,b)=>b.total-a.total);
+  const maxPay=Math.max(...officeVibers.map(v=>v.total));
+  document.getElementById('viberChart').innerHTML=officeVibers.map(v=>`
+    <div class="vbar">
+      <span class="vname"><span class="av ${v.av}" style="width:22px;height:22px;font-size:10px">${v.n[0].toUpperCase()}</span>${v.n}</span>
+      <div class="track"><i style="width:${(v.total/maxPay*100).toFixed(1)}%"></i></div>
+      <b>Ӎ${v.total}</b>
+    </div>`).join("");
+  document.getElementById('viberTable').innerHTML=officeVibers.map((v,i)=>`
+    <tr><td class="mono muted">${i+1}</td>
+      <td><div class="row" style="gap:8px"><span class="av ${v.av}" style="width:24px;height:24px;font-size:10px">${v.n[0].toUpperCase()}</span>${v.n}</div></td>
+      <td class="muted">${v.live}</td><td class="mono muted" style="font-size:12px">${v.used}</td>
+      <td class="num muted">Ӎ${v.avail}</td><td class="num">Ӎ${v.usage}</td>
+      <td class="num">${v.direct?'Ӎ'+v.direct:'—'}</td><td class="num"><b>Ӎ${v.total}</b></td></tr>`).join("");
+
+  const members=[
+    {n:"kaya.dev",av:"a1",tier:"Studio",tc:"y",used:22,quota:40,mrr:"Ӎ25"},
+    {n:"nadia",av:"a4",tier:"Studio",tc:"y",used:31,quota:40,mrr:"Ӎ25"},
+    {n:"sam.k",av:"a5",tier:"Builder",tc:"v",used:10,quota:10,mrr:"Ӎ10"},
+    {n:"rio",av:"a2",tier:"Builder",tc:"v",used:7,quota:10,mrr:"Ӎ10"},
+    {n:"mira",av:"a3",tier:"Builder",tc:"v",used:3,quota:10,mrr:"Ӎ10"},
+    {n:"lee",av:"a6",tier:"Free",tc:"",used:0,quota:0,mrr:"Ӎ0"},
+  ];
+  document.getElementById('memberTable').innerHTML=members.map(m=>{
+    const full=m.quota&&m.used>=m.quota;
+    const dl=m.quota?`${m.used} / ${m.quota}<span class="dlbar ${full?'full':''}"><i style="width:${Math.min(100,m.used/m.quota*100)}%"></i></span>`:'<span class="muted">pay per item</span>';
+    return `<tr>
+      <td><div class="row" style="gap:8px"><span class="av ${m.av}" style="width:24px;height:24px;font-size:10px">${m.n[0].toUpperCase()}</span>${m.n}</div></td>
+      <td><span class="tag ${m.tc}">${m.tier}</span></td>
+      <td style="font-family:'Space Mono';font-size:12px">${dl}</td>
+      <td class="num">${m.mrr}</td></tr>`;}).join("");
+
+  const steps=[{s:1,box:"Ӎ10.00",e:"Ӎ2.40"},{s:10,box:"Ӎ100.00",e:"Ӎ24.00"},{s:100,box:"Ӎ1000.00",e:"Ӎ240.00"},
+    {s:500,box:"Ӎ5000.00",e:"Ӎ1,200.00"},{s:1000,box:"Ӎ10000.00",e:"Ӎ2,400.00"},{s:5000,box:"Ӎ50000.00",e:"Ӎ12,000.00"}];
+  function proj(){const d=steps[document.getElementById('slider').value];
+    subs.textContent=d.s+" subscribers";box.textContent="box "+d.box;earn.textContent=d.e;}
+
+  // MOTION
+  const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const io=new IntersectionObserver((ents)=>{ents.forEach(en=>{
+    if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}})},
+    {threshold:.05,rootMargin:'0px 0px -5% 0px'});
+  function armReveals(){
+    document.querySelectorAll('.reveal:not(.in)').forEach((el,i)=>{
+      if(reduce){el.classList.add('in');return;}
+      el.style.transitionDelay=(Math.min(i,7)*60)+'ms';io.observe(el);});
+  }
+  const shapesEl=document.getElementById('heroShapes'),topbar=document.getElementById('topbar');
+  let ticking=false;
+  window.addEventListener('scroll',()=>{if(ticking)return;ticking=true;
+    requestAnimationFrame(()=>{const y=window.scrollY;topbar.classList.toggle('scrolled',y>6);
+      if(!reduce&&shapesEl)shapesEl.style.transform=`translateY(${y*0.10}px)`;ticking=false;});},{passive:true});
+
+  function go(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));
+    document.getElementById(id)?.classList.add('show');
+    document.querySelectorAll('.nlink').forEach(t=>t.classList.toggle('on',t.dataset.go===id));
+    document.querySelectorAll('.snav').forEach(n=>n.classList.toggle('on',n.dataset.go===id));
+    window.scrollTo(0,0);armReveals();
+  }
+  document.addEventListener('click',e=>{const el=e.target.closest('[data-go]');if(el)go(el.dataset.go);});
+  proj();armReveals();
+</script>
+</body>
+</html>
